@@ -1,0 +1,11 @@
+# Internal design/agent workflow files (kept locally, excluded from GitHub)
+.impeccable/
+.taste-skill/
+BRIEF.md
+DESIGN.md
+PRODUCT.md
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,270 +1,460 @@
-/* ═══════════════════════════════════════════════
-   VisualCode.id — Premium Landing Page Script
-   ═══════════════════════════════════════════════ */
+(function () {
+  'use strict';
 
-'use strict';
+  var WA_NUMBER = '6285117097334';
 
-/* ─── Navbar Scroll ─── */
-const navbar = document.getElementById('navbar');
-const scrollTop = document.getElementById('scroll-top');
+  var PROJECTS = {
+    aeropdf: {
+      category: 'Utilitas Browser : Tanpa Unggah',
+      title: 'AeroPDF',
+      image: 'assets/aeropdf.webp',
+      alt: 'Antarmuka aplikasi AeroPDF lokal di peramban',
+      summary: 'Alat PDF lokal untuk pekerjaan harian: menggabungkan, memisahkan, mengompres, memutar halaman, mengonversi gambar ke PDF atau sebaliknya, serta pratinjau dokumen langsung di peramban tanpa unggahan ke server.',
+      highlights: [
+        'Pemrosesan dokumen 100% di perangkat pengguna',
+        'Pencarian cepat alat dengan pintasan Ctrl+K',
+        'Tanpa login dan nol penyimpanan file di server'
+      ],
+      stack: ['Next.js', 'Client-Side PDF', 'TypeScript', 'Vercel'],
+      liveUrl: 'https://aero-pdf-vert.vercel.app/',
+      serviceOption: 'Aplikasi Web Kustom'
+    },
+    riceguard: {
+      category: 'AI & Computer Vision',
+      title: 'RiceGuardAI',
+      image: 'assets/projek1.webp',
+      alt: 'Hasil klasifikasi penyakit tanaman padi pada aplikasi RiceGuardAI',
+      summary: 'Aplikasi web deteksi penyakit tanaman padi berbasis citra daun (Leaf Blast, Brown Spot, Bacterial Leaf Blight, dan Leaf Smut) lengkap dengan skor keyakinan model dan rekomendasi penanganan agronomis.',
+      highlights: [
+        'Klasifikasi citra berbasis MobileNetV2 dan TensorFlow',
+        'Panel riwayat prediksi tersimpan terstruktur',
+        'Panduan penanganan praktis berbahasa Indonesia'
+      ],
+      stack: ['Python', 'FastAPI', 'TensorFlow', 'MobileNetV2'],
+      liveUrl: '',
+      serviceOption: 'Integrasi AI / Sistem Instansi'
+    },
+    siindah: {
+      category: 'Web Instansi : Diskominfo',
+      title: 'SiINDAH (Diskominfo)',
+      image: 'assets/projek3.webp',
+      alt: 'Dashboard Sistem Inventaris Data dan Hardware SiINDAH Diskominfo',
+      summary: 'Sistem Inventaris Data dan Hardware untuk mencatat aset perangkat keras, memantau kondisi barang secara visual, serta mengelola transaksi peminjaman, mutasi, dan laporan bulanan instansi.',
+      highlights: [
+        'Pelacakan kode inventaris unik tiap unit perangkat',
+        'Grafik tren bulanan barang masuk dan peminjaman',
+        'Filter pencarian cepat berdasarkan kategori, lokasi, dan kondisi'
+      ],
+      stack: ['Laravel', 'MySQL', 'Chart Visualization', 'Blade UI'],
+      liveUrl: '',
+      serviceOption: 'Integrasi AI / Sistem Instansi'
+    },
+    shopnow: {
+      category: 'Mobile & Web E-Commerce',
+      title: 'ShopNow E-Commerce',
+      image: 'assets/projek2.webp',
+      alt: 'Tampilan katalog produk elektronik dalam Rupiah pada ShopNow',
+      summary: 'Aplikasi katalog dan penjualan perangkat elektronik yang dirancang responsif dengan format harga Rupiah (IDR), kategori gadget terstruktur, pencarian cepat, dan alur checkout terintegrasi.',
+      highlights: [
+        'Katalog produk responsif dengan status stok langsung',
+        'Format harga dan promo transparan dalam Rupiah',
+        'Arsitektur siap integrasi payment gateway lokal'
+      ],
+      stack: ['Flutter', 'Laravel API', 'Midtrans API', 'REST'],
+      liveUrl: '',
+      serviceOption: 'Aplikasi Mobile Flutter'
+    }
+  };
 
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 60) {
-    navbar.classList.add('scrolled');
-  } else {
-    navbar.classList.remove('scrolled');
+  /* ── 1. Mount ScrollCraft Engine ─────────────────────────────────── */
+  var sc = null;
+  if (window.ScrollCraft && typeof window.ScrollCraft.mount === 'function') {
+    sc = window.ScrollCraft.mount(document);
   }
-  if (window.scrollY > 400) {
-    scrollTop.classList.add('visible');
-  } else {
-    scrollTop.classList.remove('visible');
+
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function scrollToSection(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   }
-}, { passive: true });
 
-scrollTop.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
+  /* ── 2. Accessible Mobile Drawer ─────────────────────────────────── */
+  var menuToggle = document.getElementById('menu-toggle');
+  var menuClose = document.getElementById('menu-close');
+  var mobileDrawer = document.getElementById('mobile-drawer');
 
-/* ─── Mobile Nav ─── */
-const hamburger = document.getElementById('hamburger');
-const mobileNav = document.getElementById('mobile-nav');
+  function setDrawerOpen(open) {
+    if (!mobileDrawer || !menuToggle) return;
+    mobileDrawer.hidden = !open;
+    menuToggle.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open && menuClose) {
+      menuClose.focus();
+    } else if (!open) {
+      menuToggle.focus();
+    }
+  }
 
-hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('open');
-  mobileNav.classList.toggle('open');
-  document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
-});
+  if (menuToggle && mobileDrawer) {
+    menuToggle.addEventListener('click', function () {
+      setDrawerOpen(mobileDrawer.hidden);
+    });
+  }
 
-document.querySelectorAll('.mobile-nav-link, .mobile-nav .btn').forEach(link => {
-  link.addEventListener('click', () => {
-    hamburger.classList.remove('open');
-    mobileNav.classList.remove('open');
-    document.body.style.overflow = '';
-  });
-});
+  if (menuClose) {
+    menuClose.addEventListener('click', function () {
+      setDrawerOpen(false);
+    });
+  }
 
-/* ─── Smooth Anchor Scrolling ─── */
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', e => {
-    const target = document.querySelector(anchor.getAttribute('href'));
-    if (target) {
-      e.preventDefault();
-      const offset = 80;
-      const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top, behavior: 'smooth' });
+  if (mobileDrawer) {
+    mobileDrawer.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        mobileDrawer.hidden = true;
+        if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      });
+    });
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && mobileDrawer && !mobileDrawer.hidden) {
+      setDrawerOpen(false);
     }
   });
-});
 
-/* ─── Scroll-Reveal Animations ─── */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 768 && mobileDrawer && !mobileDrawer.hidden) {
+      mobileDrawer.hidden = true;
+      if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
     }
   });
-}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
-document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  /* ── 3. Signature Move: Build Trace Playhead Rail & Nav Sync ─────── */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.main-nav .nav-link'));
+  var traceFill = document.getElementById('vc-trace-fill');
+  var traceButtons = Array.prototype.slice.call(document.querySelectorAll('.vc-trace-btn'));
+  var stageIds = ['hero', 'prinsip', 'karya', 'founder', 'skema', 'kontak'];
+  var stageSections = stageIds
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
 
-/* ─── Section Card Animations ─── */
-const cardObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry, i) => {
-    if (entry.isIntersecting) {
-      setTimeout(() => {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-      }, entry.target.dataset.delay || 0);
-      cardObserver.unobserve(entry.target);
+  function updateTraceAndNav() {
+    var scrollY = window.scrollY || window.pageYOffset;
+    var maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    var progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
+
+    if (traceFill) {
+      traceFill.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
     }
-  });
-}, { threshold: 0.1 });
 
-const animateCards = (selector, delayIncrement = 80) => {
-  document.querySelectorAll(selector).forEach((card, i) => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(28px)';
-    card.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
-    card.dataset.delay = i * delayIncrement;
-    cardObserver.observe(card);
-  });
-};
+    var probe = scrollY + Math.round(window.innerHeight * 0.35);
+    var activeIndex = 0;
+    stageSections.forEach(function (sec, idx) {
+      if (probe >= sec.offsetTop) {
+        activeIndex = idx;
+      }
+    });
 
-animateCards('.service-card', 80);
-animateCards('.portfolio-card', 100);
-animateCards('.testi-card', 80);
-animateCards('.pricing-card', 100);
-animateCards('.why-card', 70);
-animateCards('.faq-item', 50);
+    var activeId = stageSections[activeIndex] ? stageSections[activeIndex].id : 'hero';
 
-/* ─── Counter Animation ─── */
-const counters = document.querySelectorAll('.stat-number[data-count]');
-const counterObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const el = entry.target;
-      const target = parseInt(el.dataset.count, 10);
-      const duration = 1800;
-      const start = Date.now();
-      const startVal = 0;
-      const easeOut = t => 1 - Math.pow(1 - t, 3);
+    traceButtons.forEach(function (btn, idx) {
+      btn.classList.toggle('is-active', idx === activeIndex);
+      btn.classList.toggle('is-passed', idx <= activeIndex);
+    });
 
-      const update = () => {
-        const elapsed = Date.now() - start;
-        const progress = Math.min(elapsed / duration, 1);
-        const current = Math.round(startVal + easeOut(progress) * (target - startVal));
-        el.textContent = current.toLocaleString();
-        if (progress < 1) requestAnimationFrame(update);
-      };
+    navLinks.forEach(function (link) {
+      link.classList.toggle('is-active', link.getAttribute('href') === '#' + activeId);
+    });
+  }
 
-      requestAnimationFrame(update);
-      counterObserver.unobserve(el);
+  window.addEventListener('scroll', updateTraceAndNav, { passive: true });
+  window.addEventListener('resize', updateTraceAndNav, { passive: true });
+  updateTraceAndNav();
+
+  /* ── 4. Prefill Consultation Form from CTAs ──────────────────────── */
+  var serviceSelect = document.getElementById('service-select');
+  var briefTextarea = document.getElementById('project-brief');
+  var contactForm = document.getElementById('contact-form');
+  var formConfirmation = document.getElementById('form-confirmation');
+
+  function prefillContact(serviceVal, noteVal) {
+    if (formConfirmation && !formConfirmation.hidden && contactForm) {
+      formConfirmation.hidden = true;
+      contactForm.hidden = false;
+      if (sc && typeof sc.layout === 'function') sc.layout();
     }
-  });
-}, { threshold: 0.5 });
+    if (serviceSelect && serviceVal) {
+      serviceSelect.value = serviceVal;
+    }
+    if (briefTextarea && noteVal && !briefTextarea.value.trim()) {
+      briefTextarea.value = noteVal + '. ';
+    }
+  }
 
-counters.forEach(el => counterObserver.observe(el));
-
-/* ─── Portfolio Filter ─── */
-const filterBtns = document.querySelectorAll('.filter-btn');
-const portfolioCards = document.querySelectorAll('.portfolio-card');
-
-filterBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const filter = btn.dataset.filter;
-
-    filterBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    portfolioCards.forEach(card => {
-      const cat = card.dataset.cat;
-      if (filter === 'all' || cat === filter) {
-        card.classList.remove('hidden');
-        card.style.animation = 'fadeInCard 0.4s ease forwards';
-      } else {
-        card.classList.add('hidden');
+  document.querySelectorAll('[data-prefill-service], [data-prefill-note]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var svc = el.getAttribute('data-prefill-service');
+      var note = el.getAttribute('data-prefill-note');
+      prefillContact(svc, note);
+      if (el.tagName === 'BUTTON') {
+        scrollToSection(document.getElementById('kontak'));
+        if (briefTextarea) briefTextarea.focus({ preventScroll: true });
       }
     });
   });
-});
 
-/* ─── FAQ Accordion ─── */
-document.querySelectorAll('.faq-item').forEach(item => {
-  const btn = item.querySelector('.faq-question');
-  btn.addEventListener('click', () => {
-    const isOpen = item.classList.contains('open');
-    // Close all
-    document.querySelectorAll('.faq-item.open').forEach(i => {
-      i.classList.remove('open');
-      i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+  /* ── 5. Native Project Detail Dialog ─────────────────────────────── */
+  var modal = document.getElementById('project-modal');
+  var modalClose = document.getElementById('modal-close');
+  var modalCat = document.getElementById('modal-category');
+  var modalTitle = document.getElementById('modal-title');
+  var modalImage = document.getElementById('modal-image');
+  var modalSummary = document.getElementById('modal-summary');
+  var modalHighlights = document.getElementById('modal-highlights');
+  var modalStack = document.getElementById('modal-stack');
+  var modalLiveLink = document.getElementById('modal-live-link');
+  var modalSimilarBtn = document.getElementById('modal-similar-btn');
+  var activeProject = null;
+
+  function renderList(container, items) {
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
+    }
+    items.forEach(function (text) {
+      var li = document.createElement('li');
+      li.textContent = text;
+      container.appendChild(li);
     });
-    // Open clicked (if wasn't open)
-    if (!isOpen) {
-      item.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-    }
-  });
-});
-
-/* ─── Pricing Toggle ─── */
-const pricingToggle = document.getElementById('pricing-toggle');
-let isAnnual = false;
-
-pricingToggle.addEventListener('click', () => {
-  isAnnual = !isAnnual;
-  pricingToggle.classList.toggle('active', isAnnual);
-
-  document.querySelectorAll('.price-amount').forEach(el => {
-    const monthly = parseInt(el.dataset.monthly, 10);
-    const annual = parseInt(el.dataset.annual, 10);
-    if (isNaN(monthly) || isNaN(annual)) return;
-
-    const target = isAnnual ? annual : monthly;
-    const current = parseInt(el.textContent.replace(/,/g, ''), 10) || 0;
-
-    animateNum(el, current, target, 500);
-  });
-});
-
-function animateNum(el, from, to, duration) {
-  const start = Date.now();
-  const update = () => {
-    const elapsed = Date.now() - start;
-    const progress = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = Math.round(from + eased * (to - from));
-    el.textContent = current.toLocaleString();
-    if (progress < 1) requestAnimationFrame(update);
-  };
-  requestAnimationFrame(update);
-}
-
-/* ─── Contact Form ─── */
-const contactForm = document.getElementById('contact-form');
-const formSuccess = document.getElementById('form-success');
-
-if (contactForm) {
-  contactForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    const btn = contactForm.querySelector('#form-submit');
-    const originalText = btn.innerHTML;
-
-    // Simulate sending
-    btn.innerHTML = 'Sending...';
-    btn.disabled = true;
-
-    setTimeout(() => {
-      contactForm.style.display = 'none';
-      formSuccess.hidden = false;
-    }, 1800);
-  });
-}
-
-/* ─── CSS Keyframe for card reveal ─── */
-const style = document.createElement('style');
-style.textContent = `
-  @keyframes fadeInCard {
-    from { opacity: 0; transform: scale(0.97) translateY(12px); }
-    to   { opacity: 1; transform: scale(1) translateY(0); }
   }
-`;
-document.head.appendChild(style);
 
-/* ─── Cursor glow effect (subtle hero enhancement) ─── */
-const heroBg = document.querySelector('.hero-bg');
-if (heroBg && window.innerWidth > 768) {
-  document.addEventListener('mousemove', (e) => {
-    const x = e.clientX / window.innerWidth;
-    const y = e.clientY / window.innerHeight;
-    const orb1 = heroBg.querySelector('.hero-orb-1');
-    const orb2 = heroBg.querySelector('.hero-orb-2');
-    if (orb1) orb1.style.transform = `translate(${x * 20}px, ${y * 20}px)`;
-    if (orb2) orb2.style.transform = `translate(${-x * 20}px, ${-y * 20}px)`;
-  });
-}
+  function openProjectModal(key) {
+    var data = PROJECTS[key];
+    if (!data || !modal) return;
+    activeProject = data;
 
-/* ─── Active Nav Link on Scroll ─── */
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.nav-link');
+    modalCat.textContent = data.category;
+    modalTitle.textContent = data.title;
+    modalImage.src = data.image;
+    modalImage.alt = data.alt;
+    modalSummary.textContent = data.summary;
+    renderList(modalHighlights, data.highlights);
+    renderList(modalStack, data.stack);
 
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(section => {
-    const sectionTop = section.offsetTop - 100;
-    if (window.scrollY >= sectionTop) {
-      current = section.getAttribute('id');
+    if (data.liveUrl) {
+      modalLiveLink.href = data.liveUrl;
+      modalLiveLink.hidden = false;
+    } else {
+      modalLiveLink.hidden = true;
     }
-  });
 
-  navLinks.forEach(link => {
-    link.style.color = '';
-    if (link.getAttribute('href') === `#${current}`) {
-      link.style.color = 'var(--white)';
+    if (typeof modal.showModal === 'function') {
+      modal.showModal();
+    } else {
+      modal.setAttribute('open', 'open');
     }
-  });
-}, { passive: true });
+  }
 
-console.log('%c🚀 VisualCode.id', 'font-size:18px;font-weight:900;background:linear-gradient(135deg,#4F7FFA,#8B5CF6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;');
-console.log('%cPremium Software House & Digital Agency', 'color:#8b9ab8;font-size:12px;');
+  function closeProjectModal() {
+    if (!modal) return;
+    if (typeof modal.close === 'function') {
+      modal.close();
+    } else {
+      modal.removeAttribute('open');
+    }
+  }
+
+  document.querySelectorAll('[data-project]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openProjectModal(btn.getAttribute('data-project'));
+    });
+  });
+
+  if (modalClose) {
+    modalClose.addEventListener('click', closeProjectModal);
+  }
+
+  if (modal) {
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) closeProjectModal();
+    });
+  }
+
+  if (modalSimilarBtn) {
+    modalSimilarBtn.addEventListener('click', function () {
+      if (activeProject) {
+        prefillContact(
+          activeProject.serviceOption,
+          'Ingin membuat aplikasi serupa ' + activeProject.title
+        );
+      }
+      closeProjectModal();
+      scrollToSection(document.getElementById('kontak'));
+      if (briefTextarea) briefTextarea.focus({ preventScroll: true });
+    });
+  }
+
+  /* ── 6. Accessible FAQ Accordion ─────────────────────────────────── */
+  var faqTriggers = document.querySelectorAll('.faq-trigger');
+
+  faqTriggers.forEach(function (trigger) {
+    trigger.addEventListener('click', function () {
+      var isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      faqTriggers.forEach(function (other) {
+        other.setAttribute('aria-expanded', 'false');
+        var otherPanel = document.getElementById(other.getAttribute('aria-controls'));
+        if (otherPanel) otherPanel.hidden = true;
+      });
+      if (!isOpen) {
+        trigger.setAttribute('aria-expanded', 'true');
+        var panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        if (panel) panel.hidden = false;
+      }
+      if (sc && typeof sc.layout === 'function') {
+        sc.layout();
+      }
+    });
+  });
+
+  /* ── 7. Validated Consultation Form + WhatsApp Handoff ───────────── */
+  var nameInput = document.getElementById('client-name');
+  var contactInput = document.getElementById('client-contact');
+  var errName = document.getElementById('err-name');
+  var errContact = document.getElementById('err-contact');
+  var errService = document.getElementById('err-service');
+  var errBrief = document.getElementById('err-brief');
+  var summaryPreview = document.getElementById('summary-preview');
+  var waDirectLink = document.getElementById('wa-direct-link');
+  var copySummaryBtn = document.getElementById('copy-summary-btn');
+  var resetFormBtn = document.getElementById('reset-form-btn');
+  var lastSummaryText = '';
+
+  function setFieldError(input, errEl, message) {
+    if (!input || !errEl) return;
+    errEl.textContent = message;
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function validateForm() {
+    var valid = true;
+    var nameVal = nameInput.value.trim();
+    var contactVal = contactInput.value.trim();
+    var serviceVal = serviceSelect.value.trim();
+    var briefVal = briefTextarea.value.trim();
+
+    if (nameVal.length < 2) {
+      setFieldError(nameInput, errName, 'Masukkan nama lengkap minimal 2 karakter.');
+      valid = false;
+    } else {
+      setFieldError(nameInput, errName, '');
+    }
+
+    var isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactVal);
+    var digits = contactVal.replace(/\D/g, '');
+    var isPhone = digits.length >= 9 && digits.length <= 15;
+    if (!isEmail && !isPhone) {
+      setFieldError(contactInput, errContact, 'Isi nomor WhatsApp aktif atau alamat email yang valid.');
+      valid = false;
+    } else {
+      setFieldError(contactInput, errContact, '');
+    }
+
+    if (!serviceVal) {
+      setFieldError(serviceSelect, errService, 'Pilih skema atau jenis layanan terlebih dahulu.');
+      valid = false;
+    } else {
+      setFieldError(serviceSelect, errService, '');
+    }
+
+    if (briefVal.length < 15) {
+      setFieldError(briefTextarea, errBrief, 'Jelaskan kebutuhan aplikasi minimal 15 karakter.');
+      valid = false;
+    } else {
+      setFieldError(briefTextarea, errBrief, '');
+    }
+
+    return valid;
+  }
+
+  if (contactForm) {
+    [nameInput, contactInput, serviceSelect, briefTextarea].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', function () {
+        if (el.getAttribute('aria-invalid') === 'true') validateForm();
+      });
+    });
+
+    contactForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!validateForm()) {
+        var firstInvalid = contactForm.querySelector('[aria-invalid="true"]');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      lastSummaryText = [
+        'Halo visualcode.id, saya ingin berkonsultasi proyek:',
+        '- Nama: ' + nameInput.value.trim(),
+        '- Kontak: ' + contactInput.value.trim(),
+        '- Skema/Layanan: ' + serviceSelect.value.trim(),
+        '- Kebutuhan: ' + briefTextarea.value.trim()
+      ].join('\n');
+
+      var waUrl = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lastSummaryText);
+      summaryPreview.textContent = lastSummaryText;
+      waDirectLink.href = waUrl;
+      contactForm.hidden = true;
+      formConfirmation.hidden = false;
+      if (sc && typeof sc.layout === 'function') sc.layout();
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (copySummaryBtn) {
+    copySummaryBtn.addEventListener('click', function () {
+      if (!lastSummaryText) return;
+      function markCopied() {
+        copySummaryBtn.textContent = 'Ringkasan Disalin';
+        window.setTimeout(function () {
+          copySummaryBtn.textContent = 'Salin Ringkasan';
+        }, 2000);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(lastSummaryText).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = lastSummaryText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          markCopied();
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+    });
+  }
+
+  if (resetFormBtn && contactForm && formConfirmation) {
+    resetFormBtn.addEventListener('click', function () {
+      formConfirmation.hidden = true;
+      contactForm.hidden = false;
+      if (sc && typeof sc.layout === 'function') sc.layout();
+      if (nameInput) nameInput.focus();
+    });
+  }
+})();
