@@ -25,7 +25,8 @@
         <img src="assets/logo-horizontal.png" alt="visualcode.id" width="210" height="52" class="brand-logo" />
       </a>
 
-      <nav class="main-nav" aria-label="Navigasi utama">
+      <nav class="main-nav" id="main-nav" aria-label="Navigasi utama">
+        <span class="nav-pill-indicator" id="nav-pill-indicator" aria-hidden="true"></span>
         <a href="#prinsip" class="nav-link">Prinsip</a>
         <a href="#karya" class="nav-link">Karya</a>
         <a href="#founder" class="nav-link">Founder</a>
@@ -97,32 +98,87 @@
             </div>
           </div>
 
-          <div class="hero-planes">
-            <div class="plane-rear" data-sc-parallax="-0.25">
-              <img
-                src="assets/projek3.webp"
-                alt="Antarmuka SiINDAH Diskominfo untuk pencatatan aset perangkat keras"
-                width="1280"
-                height="720"
-              />
+          <div class="hero-assembly" id="hero-assembly" data-exploded="false" data-focus-layer="all">
+            <div class="assembly-stage" id="assembly-stage">
+              <svg class="assembly-guides" viewBox="0 0 560 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M96 86L476 86L476 346L96 346Z" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5" />
+                <line x1="96" y1="86" x2="44" y2="38" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4" />
+                <line x1="476" y1="86" x2="424" y2="38" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4" />
+                <line x1="476" y1="346" x2="522" y2="394" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4" />
+                <line x1="96" y1="346" x2="142" y2="394" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4" />
+                <rect x="41" y="35" width="6" height="6" fill="currentColor" />
+                <rect x="421" y="35" width="6" height="6" fill="currentColor" />
+                <rect x="519" y="391" width="6" height="6" fill="currentColor" />
+                <rect x="139" y="391" width="6" height="6" fill="currentColor" />
+              </svg>
+
+              <div class="assembly-rig" id="assembly-rig">
+                <div class="assembly-plane plane-base" data-layer="data" tabindex="0" role="button" aria-label="Fokus lapisan basis data: SiINDAH Diskominfo">
+                  <div class="plane-bar">
+                    <span class="plane-px" aria-hidden="true"></span>
+                    <span class="plane-code">L1 : BASIS DATA</span>
+                    <span class="plane-tech">SiINDAH / Laravel + MySQL</span>
+                  </div>
+                  <img
+                    src="assets/projek3.webp"
+                    alt="Antarmuka SiINDAH Diskominfo untuk pencatatan aset perangkat keras"
+                    width="1280"
+                    height="720"
+                  />
+                </div>
+
+                <div class="assembly-plane plane-core" data-layer="ai" tabindex="0" role="button" aria-label="Fokus lapisan servis dan AI: RiceGuardAI">
+                  <div class="plane-bar">
+                    <span class="plane-px" aria-hidden="true"></span>
+                    <span class="plane-code">L2 : SERVIS &amp; AI</span>
+                    <span class="plane-tech">RiceGuardAI / FastAPI + TensorFlow</span>
+                  </div>
+                  <img
+                    src="assets/projek1.webp"
+                    alt="Antarmuka RiceGuardAI menampilkan hasil klasifikasi penyakit daun padi"
+                    width="1280"
+                    height="720"
+                  />
+                </div>
+
+                <div class="assembly-plane plane-ui" data-layer="ui" tabindex="0" role="button" aria-label="Fokus lapisan antarmuka lokal: AeroPDF">
+                  <div class="plane-bar">
+                    <span class="plane-px" aria-hidden="true"></span>
+                    <span class="plane-code">L3 : ANTARMUKA</span>
+                    <span class="plane-tech">AeroPDF / Runtime Browser 0 KB</span>
+                  </div>
+                  <img
+                    src="assets/aeropdf.webp"
+                    alt="Antarmuka aplikasi AeroPDF lokal di peramban untuk dokumen PDF harian"
+                    width="960"
+                    height="663"
+                    fetchpriority="high"
+                  />
+                </div>
+              </div>
             </div>
-            <div class="plane-mid" data-sc-parallax="-0.55">
-              <img
-                src="assets/aeropdf.webp"
-                alt="Antarmuka aplikasi AeroPDF lokal di peramban untuk dokumen PDF harian"
-                width="960"
-                height="663"
-                fetchpriority="high"
-              />
+
+            <div class="assembly-toolbar" role="group" aria-label="Kontrol bedah lapisan arsitektur">
+              <button type="button" class="assembly-toggle" id="explode-toggle" aria-pressed="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 12 12 17 22 12" />
+                  <polyline points="2 17 12 22 22 17" />
+                </svg>
+                <span id="explode-toggle-label">Urai Arsitektur</span>
+              </button>
+
+              <div class="assembly-layers" role="group" aria-label="Filter fokus lapisan">
+                <button type="button" class="layer-btn is-active" data-layer-btn="all" aria-pressed="true">Semua</button>
+                <button type="button" class="layer-btn" data-layer-btn="ui" aria-pressed="false">L3 UI</button>
+                <button type="button" class="layer-btn" data-layer-btn="ai" aria-pressed="false">L2 AI</button>
+                <button type="button" class="layer-btn" data-layer-btn="data" aria-pressed="false">L1 Data</button>
+              </div>
             </div>
-            <div class="plane-front" data-sc-parallax="0.35">
-              <img
-                src="assets/projek1.webp"
-                alt="Antarmuka RiceGuardAI menampilkan hasil klasifikasi penyakit daun padi"
-                width="1280"
-                height="720"
-              />
-            </div>
+
+            <p class="assembly-readout" id="assembly-readout" aria-live="polite">
+              Tiga lapisan sistem produksi: antarmuka browser lokal, servis inferensi AI, dan basis data terstruktur.
+            </p>
           </div>
         </div>
 
@@ -480,7 +536,9 @@
                   </svg>
                 </button>
                 <div class="faq-answer" id="faq-ans-1" hidden>
-                  <p>Kami menggunakan format estimasi transparan sesuai ruang lingkup. Setelah Anda menjelaskan fitur yang dibutuhkan, kami memetakan modul, durasi pengerjaan, serta rincian biaya dalam Rupiah sebelum proyek dimulai.</p>
+                  <div class="faq-answer-inner">
+                    <p>Kami menggunakan format estimasi transparan sesuai ruang lingkup. Setelah Anda menjelaskan fitur yang dibutuhkan, kami memetakan modul, durasi pengerjaan, serta rincian biaya dalam Rupiah sebelum proyek dimulai.</p>
+                  </div>
                 </div>
               </div>
 
@@ -493,7 +551,9 @@
                   </svg>
                 </button>
                 <div class="faq-answer" id="faq-ans-2" hidden>
-                  <p>Ya. Setelah proyek selesai dan serah terima dilakukan, 100% kode sumber, skema basis data, serta akses repositori Git diserahkan penuh kepada pihak klien.</p>
+                  <div class="faq-answer-inner">
+                    <p>Ya. Setelah proyek selesai dan serah terima dilakukan, 100% kode sumber, skema basis data, serta akses repositori Git diserahkan penuh kepada pihak klien.</p>
+                  </div>
                 </div>
               </div>
 
@@ -506,7 +566,9 @@
                   </svg>
                 </button>
                 <div class="faq-answer" id="faq-ans-3" hidden>
-                  <p>Tentu. Studio kami berbasis di Sragen, Jawa Tengah dan melayani kolaborasi jarak jauh dengan klien bisnis, startup, maupun instansi di seluruh Indonesia melalui pertemuan daring dan pratinjau rutin.</p>
+                  <div class="faq-answer-inner">
+                    <p>Tentu. Studio kami berbasis di Sragen, Jawa Tengah dan melayani kolaborasi jarak jauh dengan klien bisnis, startup, maupun instansi di seluruh Indonesia melalui pertemuan daring dan pratinjau rutin.</p>
+                  </div>
                 </div>
               </div>
 
@@ -519,7 +581,9 @@
                   </svg>
                 </button>
                 <div class="faq-answer" id="faq-ans-4" hidden>
-                  <p>Setiap siklus sprint dua mingguan ditutup dengan demo dan tautan uji coba yang bisa langsung Anda periksa di browser atau ponsel.</p>
+                  <div class="faq-answer-inner">
+                    <p>Setiap siklus sprint dua mingguan ditutup dengan demo dan tautan uji coba yang bisa langsung Anda periksa di browser atau ponsel.</p>
+                  </div>
                 </div>
               </div>
 
@@ -532,7 +596,9 @@
                   </svg>
                 </button>
                 <div class="faq-answer" id="faq-ans-5" hidden>
-                  <p>Setiap proyek mencakup masa pendampingan pasca-rilis untuk memperbaiki kendala teknis pada fitur yang disepakati, serta opsi lanjut ke skema Partner Teknis bila dibutuhkan pengembangan berkala.</p>
+                  <div class="faq-answer-inner">
+                    <p>Setiap proyek mencakup masa pendampingan pasca-rilis untuk memperbaiki kendala teknis pada fitur yang disepakati, serta opsi lanjut ke skema Partner Teknis bila dibutuhkan pengembangan berkala.</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -646,14 +712,17 @@
     <div class="vc-trace-track" aria-hidden="true">
       <span class="vc-trace-fill" id="vc-trace-fill"></span>
     </div>
-    <ul class="vc-trace-nodes">
-      <li><a href="#hero" class="vc-trace-btn is-active" data-target="hero"><span class="vc-px" aria-hidden="true"></span><span>Pembuka</span></a></li>
-      <li><a href="#prinsip" class="vc-trace-btn" data-target="prinsip"><span class="vc-px" aria-hidden="true"></span><span>Prinsip</span></a></li>
-      <li><a href="#karya" class="vc-trace-btn" data-target="karya"><span class="vc-px" aria-hidden="true"></span><span>Karya</span></a></li>
-      <li><a href="#founder" class="vc-trace-btn" data-target="founder"><span class="vc-px" aria-hidden="true"></span><span>Founder</span></a></li>
-      <li><a href="#skema" class="vc-trace-btn" data-target="skema"><span class="vc-px" aria-hidden="true"></span><span>Skema</span></a></li>
-      <li><a href="#kontak" class="vc-trace-btn" data-target="kontak"><span class="vc-px" aria-hidden="true"></span><span>Kontak</span></a></li>
-    </ul>
+    <div class="vc-trace-nodes-wrap">
+      <span class="vc-trace-pill" id="vc-trace-pill" aria-hidden="true"></span>
+      <ul class="vc-trace-nodes" id="vc-trace-nodes">
+        <li><a href="#hero" class="vc-trace-btn is-active" data-target="hero"><span class="vc-px" aria-hidden="true"></span><span>Pembuka</span></a></li>
+        <li><a href="#prinsip" class="vc-trace-btn" data-target="prinsip"><span class="vc-px" aria-hidden="true"></span><span>Prinsip</span></a></li>
+        <li><a href="#karya" class="vc-trace-btn" data-target="karya"><span class="vc-px" aria-hidden="true"></span><span>Karya</span></a></li>
+        <li><a href="#founder" class="vc-trace-btn" data-target="founder"><span class="vc-px" aria-hidden="true"></span><span>Founder</span></a></li>
+        <li><a href="#skema" class="vc-trace-btn" data-target="skema"><span class="vc-px" aria-hidden="true"></span><span>Skema</span></a></li>
+        <li><a href="#kontak" class="vc-trace-btn" data-target="kontak"><span class="vc-px" aria-hidden="true"></span><span>Kontak</span></a></li>
+      </ul>
+    </div>
   </nav>
 
   <dialog class="project-dialog" id="project-modal" aria-labelledby="modal-title">

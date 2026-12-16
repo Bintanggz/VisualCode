@@ -73,6 +73,251 @@
   }
 
   var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointerMQ = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : { matches: false };
+
+  var SPRING_EASING = 'linear(0, 0.354 8.2%, 0.672 17.5%, 0.884 27.2%, 0.996 36.8%, 1.036 46.2%, 1.033 56.4%, 1.015 68.5%, 1.003 83%, 1)';
+  var EXIT_EASING = 'cubic-bezier(0.32, 0, 0.67, 0)';
+
+  /* ── 1b. Shared Second-Order Spring Solver (Zero Idle CPU) ───────── */
+  var activeSprings = [];
+  var springRafId = 0;
+  var lastSpringTime = 0;
+
+  function stepSprings(now) {
+    var dt = lastSpringTime ? Math.min((now - lastSpringTime) / 1000, 0.032) : 0.016;
+    lastSpringTime = now;
+    var stillMoving = false;
+
+    for (var i = 0; i < activeSprings.length; i++) {
+      var s = activeSprings[i];
+      if (s.settled) continue;
+      var disp = s.value - s.target;
+      var acc = (-s.stiffness * disp) - (s.damping * s.velocity);
+      s.velocity += acc * dt;
+      s.value += s.velocity * dt;
+
+      if (Math.abs(s.value - s.target) <= s.precision && Math.abs(s.velocity) <= s.precision) {
+        s.value = s.target;
+        s.velocity = 0;
+        s.settled = true;
+      } else {
+        stillMoving = true;
+      }
+      s.onUpdate(s.value);
+    }
+
+    if (stillMoving) {
+      springRafId = window.requestAnimationFrame(stepSprings);
+    } else {
+      springRafId = 0;
+      lastSpringTime = 0;
+    }
+  }
+
+  function wakeSprings() {
+    if (!springRafId && !prefersReducedMotion) {
+      lastSpringTime = 0;
+      springRafId = window.requestAnimationFrame(stepSprings);
+    }
+  }
+
+  function createSpring(initial, opts, onUpdate) {
+    var s = {
+      value: initial,
+      target: initial,
+      velocity: 0,
+      stiffness: (opts && opts.stiffness) || 220,
+      damping: (opts && opts.damping) || 24,
+      precision: (opts && opts.precision) || 0.001,
+      settled: true,
+      onUpdate: onUpdate || function () {},
+      set: function (nextTarget, immediate) {
+        s.target = nextTarget;
+        if (immediate || prefersReducedMotion) {
+          s.value = nextTarget;
+          s.velocity = 0;
+          s.settled = true;
+          s.onUpdate(s.value);
+          return;
+        }
+        if (Math.abs(s.value - nextTarget) > s.precision || Math.abs(s.velocity) > s.precision) {
+          s.settled = false;
+          wakeSprings();
+        }
+      }
+    };
+    activeSprings.push(s);
+    return s;
+  }
+
+  /* ── 1c. Architectural 3D Exploded View Controller ───────────────── */
+  var heroSection = document.getElementById('hero');
+  var heroAssembly = document.getElementById('hero-assembly');
+  var assemblyStage = document.getElementById('assembly-stage');
+  var explodeToggle = document.getElementById('explode-toggle');
+  var explodeToggleLabel = document.getElementById('explode-toggle-label');
+  var assemblyReadout = document.getElementById('assembly-readout');
+  var layerButtons = Array.prototype.slice.call(document.querySelectorAll('[data-layer-btn]'));
+  var assemblyPlanes = Array.prototype.slice.call(document.querySelectorAll('.assembly-plane[data-layer]'));
+
+  var LAYER_COPY = {
+    all: 'Tiga lapisan sistem produksi: antarmuka browser lokal, servis inferensi AI, dan basis data terstruktur.',
+    ui: 'L3 Antarmuka (AeroPDF): pemrosesan PDF berjalan 100% di memori browser pengguna tanpa unggah file ke server.',
+    ai: 'L2 Servis & AI (RiceGuardAI): endpoint FastAPI menjalankan inferensi TensorFlow MobileNetV2 untuk klasifikasi citra daun.',
+    data: 'L1 Basis Data (SiINDAH Diskominfo): skema relasional Laravel dan MySQL untuk pelacakan aset, peminjaman, dan audit bulanan.'
+  };
+
+  if (heroAssembly) {
+    var manualExploded = false;
+    var pointerHovering = false;
+    var scrollExplodeRatio = 0.16;
+    var heroScrollSpan = 340;
+
+    var explodeSpring = createSpring(0.16, { stiffness: 175, damping: 21, precision: 0.0008 }, function (val) {
+      heroAssembly.style.setProperty('--explode', val.toFixed(4));
+    });
+
+    var tiltXSpring = createSpring(0, { stiffness: 210, damping: 24, precision: 0.01 }, function (val) {
+      heroAssembly.style.setProperty('--rx', val.toFixed(2) + 'deg');
+    });
+
+    var tiltYSpring = createSpring(0, { stiffness: 210, damping: 24, precision: 0.01 }, function (val) {
+      heroAssembly.style.setProperty('--ry', val.toFixed(2) + 'deg');
+    });
+
+    var focusUiSpring = createSpring(0, { stiffness: 210, damping: 23, precision: 0.002 }, function (val) {
+      heroAssembly.style.setProperty('--focus-ui', val.toFixed(4));
+    });
+
+    var focusAiSpring = createSpring(0, { stiffness: 210, damping: 23, precision: 0.002 }, function (val) {
+      heroAssembly.style.setProperty('--focus-ai', val.toFixed(4));
+    });
+
+    var focusDataSpring = createSpring(0, { stiffness: 210, damping: 23, precision: 0.002 }, function (val) {
+      heroAssembly.style.setProperty('--focus-data', val.toFixed(4));
+    });
+
+    function measureHeroSpan() {
+      if (!heroSection) return;
+      heroScrollSpan = Math.max(Math.min(heroSection.offsetHeight * 0.55, 380), 180);
+    }
+
+    function syncExplodeTarget() {
+      var target = scrollExplodeRatio;
+      if (manualExploded) {
+        target = 1;
+      } else if (pointerHovering && finePointerMQ.matches) {
+        target = Math.max(scrollExplodeRatio, 0.48);
+      }
+      explodeSpring.set(target, false);
+    }
+
+    function setManualExploded(nextState) {
+      manualExploded = Boolean(nextState);
+      heroAssembly.setAttribute('data-exploded', String(manualExploded));
+      if (explodeToggle) {
+        explodeToggle.setAttribute('aria-pressed', String(manualExploded));
+      }
+      if (explodeToggleLabel) {
+        explodeToggleLabel.textContent = manualExploded ? 'Rakit Kembali' : 'Urai Arsitektur';
+      }
+      syncExplodeTarget();
+      if (sc && typeof sc.layout === 'function' && window.innerWidth <= 768) {
+        sc.layout();
+      }
+    }
+
+    function setFocusLayer(layerKey) {
+      var validKey = LAYER_COPY[layerKey] ? layerKey : 'all';
+      heroAssembly.setAttribute('data-focus-layer', validKey);
+      layerButtons.forEach(function (btn) {
+        var active = btn.getAttribute('data-layer-btn') === validKey;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      if (assemblyReadout) {
+        assemblyReadout.textContent = LAYER_COPY[validKey];
+      }
+      focusUiSpring.set(validKey === 'ui' ? 1 : 0, false);
+      focusAiSpring.set(validKey === 'ai' ? 1 : 0, false);
+      focusDataSpring.set(validKey === 'data' ? 1 : 0, false);
+      if (validKey !== 'all' && !manualExploded) {
+        setManualExploded(true);
+      }
+    }
+
+    if (explodeToggle) {
+      explodeToggle.addEventListener('click', function () {
+        var next = !manualExploded;
+        if (!next && heroAssembly.getAttribute('data-focus-layer') !== 'all') {
+          setFocusLayer('all');
+        }
+        setManualExploded(next);
+      });
+    }
+
+    layerButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-layer-btn') || 'all';
+        setFocusLayer(key);
+      });
+    });
+
+    assemblyPlanes.forEach(function (plane) {
+      function togglePlaneFocus() {
+        var key = plane.getAttribute('data-layer');
+        var current = heroAssembly.getAttribute('data-focus-layer');
+        setFocusLayer(current === key ? 'all' : key);
+      }
+      plane.addEventListener('click', togglePlaneFocus);
+      plane.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          togglePlaneFocus();
+        }
+      });
+    });
+
+    if (assemblyStage) {
+      assemblyStage.addEventListener('pointerenter', function (event) {
+        if (event.pointerType === 'touch' || !finePointerMQ.matches || prefersReducedMotion) return;
+        pointerHovering = true;
+        syncExplodeTarget();
+      });
+
+      assemblyStage.addEventListener('pointermove', function (event) {
+        if (event.pointerType === 'touch' || !finePointerMQ.matches || prefersReducedMotion) return;
+        var rect = assemblyStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var nx = ((event.clientX - rect.left) / rect.width) - 0.5;
+        var ny = ((event.clientY - rect.top) / rect.height) - 0.5;
+        tiltXSpring.set(nx * 9, false);
+        tiltYSpring.set(-ny * 7, false);
+      });
+
+      assemblyStage.addEventListener('pointerleave', function () {
+        pointerHovering = false;
+        tiltXSpring.set(0, false);
+        tiltYSpring.set(0, false);
+        syncExplodeTarget();
+      });
+    }
+
+    function updateHeroScrollExplode() {
+      var sy = window.scrollY || window.pageYOffset || 0;
+      var t = Math.min(Math.max(sy / heroScrollSpan, 0), 1);
+      scrollExplodeRatio = 0.16 + (t * 0.84);
+      syncExplodeTarget();
+    }
+
+    measureHeroSpan();
+    updateHeroScrollExplode();
+    window.addEventListener('scroll', updateHeroScrollExplode, { passive: true });
+    window.addEventListener('resize', function () {
+      measureHeroSpan();
+      updateHeroScrollExplode();
+    }, { passive: true });
+  }
 
   function scrollToSection(el) {
     if (!el) return;
@@ -132,16 +377,98 @@
     }
   });
 
-  /* ── 3. Signature Move: Build Trace Playhead Rail & Nav Sync ─────── */
+  /* ── 3. Signature Move: Build Trace Playhead Rail & Spring Nav Pills */
+  var mainNav = document.getElementById('main-nav');
+  var navPillEl = document.getElementById('nav-pill-indicator');
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.main-nav .nav-link'));
   var traceFill = document.getElementById('vc-trace-fill');
+  var traceWrap = document.querySelector('.vc-trace-nodes-wrap');
+  var tracePillEl = document.getElementById('vc-trace-pill');
   var traceButtons = Array.prototype.slice.call(document.querySelectorAll('.vc-trace-btn'));
   var stageIds = ['hero', 'prinsip', 'karya', 'founder', 'skema', 'kontak'];
   var stageSections = stageIds
     .map(function (id) { return document.getElementById(id); })
     .filter(Boolean);
 
-  function updateTraceAndNav() {
+  function createSlidingPill(wrapEl, pillEl, items) {
+    if (!wrapEl || !pillEl || !items.length) {
+      return { refresh: function () {} };
+    }
+    wrapEl.classList.add('has-pill');
+    var hoveredItem = null;
+    var visible = false;
+
+    var xSpring = createSpring(0, { stiffness: 320, damping: 28, precision: 0.2 }, function (x) {
+      pillEl.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0)';
+    });
+    var wSpring = createSpring(0, { stiffness: 320, damping: 28, precision: 0.2 }, function (w) {
+      pillEl.style.width = Math.max(0, w).toFixed(2) + 'px';
+    });
+
+    function getActiveItem() {
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].classList.contains('is-active')) return items[i];
+      }
+      return null;
+    }
+
+    function moveTo(targetEl, immediate) {
+      if (!targetEl) {
+        visible = false;
+        pillEl.style.opacity = '0';
+        return;
+      }
+      var wrapRect = wrapEl.getBoundingClientRect();
+      var itemRect = targetEl.getBoundingClientRect();
+      if (!wrapRect.width || !itemRect.width) return;
+
+      var nextX = itemRect.left - wrapRect.left;
+      var nextY = itemRect.top - wrapRect.top;
+      var nextW = itemRect.width;
+      pillEl.style.top = nextY.toFixed(1) + 'px';
+      pillEl.style.height = itemRect.height.toFixed(1) + 'px';
+
+      var jump = Boolean(immediate) || !visible;
+      visible = true;
+      pillEl.style.opacity = '1';
+      xSpring.set(nextX, jump);
+      wSpring.set(nextW, jump);
+    }
+
+    function refresh(immediate) {
+      moveTo(hoveredItem || getActiveItem(), immediate);
+    }
+
+    items.forEach(function (item) {
+      item.addEventListener('mouseenter', function () {
+        hoveredItem = item;
+        refresh(false);
+      });
+      item.addEventListener('focus', function () {
+        hoveredItem = item;
+        refresh(false);
+      });
+      item.addEventListener('blur', function () {
+        if (hoveredItem === item) {
+          hoveredItem = null;
+          refresh(false);
+        }
+      });
+    });
+
+    wrapEl.addEventListener('mouseleave', function () {
+      hoveredItem = null;
+      refresh(false);
+    });
+
+    return { refresh: refresh };
+  }
+
+  var headerNavPill = createSlidingPill(mainNav, navPillEl, navLinks);
+  var traceNavPill = createSlidingPill(traceWrap, tracePillEl, traceButtons);
+  var lastActiveStageIndex = -1;
+
+  function updateTraceAndNav(forcePillMeasure) {
     var scrollY = window.scrollY || window.pageYOffset;
     var maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
     var progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
@@ -158,21 +485,32 @@
       }
     });
 
+    var stageChanged = activeIndex !== lastActiveStageIndex;
+    lastActiveStageIndex = activeIndex;
     var activeId = stageSections[activeIndex] ? stageSections[activeIndex].id : 'hero';
 
-    traceButtons.forEach(function (btn, idx) {
-      btn.classList.toggle('is-active', idx === activeIndex);
-      btn.classList.toggle('is-passed', idx <= activeIndex);
-    });
+    if (stageChanged || forcePillMeasure === true) {
+      traceButtons.forEach(function (btn, idx) {
+        btn.classList.toggle('is-active', idx === activeIndex);
+        btn.classList.toggle('is-passed', idx <= activeIndex);
+      });
 
-    navLinks.forEach(function (link) {
-      link.classList.toggle('is-active', link.getAttribute('href') === '#' + activeId);
-    });
+      navLinks.forEach(function (link) {
+        link.classList.toggle('is-active', link.getAttribute('href') === '#' + activeId);
+      });
+
+      var immediate = forcePillMeasure === true;
+      headerNavPill.refresh(immediate);
+      traceNavPill.refresh(immediate);
+    }
   }
 
   window.addEventListener('scroll', updateTraceAndNav, { passive: true });
-  window.addEventListener('resize', updateTraceAndNav, { passive: true });
-  updateTraceAndNav();
+  window.addEventListener('resize', function () { updateTraceAndNav(true); }, { passive: true });
+  updateTraceAndNav(true);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { updateTraceAndNav(true); });
+  }
 
   /* ── 4. Prefill Consultation Form from CTAs ──────────────────────── */
   var serviceSelect = document.getElementById('service-select');
@@ -219,14 +557,31 @@
   var modalSimilarBtn = document.getElementById('modal-similar-btn');
   var activeProject = null;
 
+  var modalAnim = null;
+  var isModalClosing = false;
+
   function renderList(container, items) {
     while (container.firstChild) {
       container.removeChild(container.firstChild);
     }
-    items.forEach(function (text) {
+    items.forEach(function (text, idx) {
       var li = document.createElement('li');
       li.textContent = text;
       container.appendChild(li);
+      if (!prefersReducedMotion && typeof li.animate === 'function') {
+        li.animate(
+          [
+            { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ],
+          {
+            duration: 280,
+            delay: Math.min(idx * 35, 160),
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'both'
+          }
+        );
+      }
     });
   }
 
@@ -234,6 +589,11 @@
     var data = PROJECTS[key];
     if (!data || !modal) return;
     activeProject = data;
+    isModalClosing = false;
+    if (modalAnim) {
+      modalAnim.cancel();
+      modalAnim = null;
+    }
 
     modalCat.textContent = data.category;
     modalTitle.textContent = data.title;
@@ -251,19 +611,57 @@
     }
 
     if (typeof modal.showModal === 'function') {
-      modal.showModal();
+      if (!modal.open) modal.showModal();
     } else {
       modal.setAttribute('open', 'open');
+    }
+
+    if (!prefersReducedMotion && typeof modal.animate === 'function') {
+      modalAnim = modal.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0, 18px, 0) scale(0.95)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+        ],
+        {
+          duration: 380,
+          easing: SPRING_EASING
+        }
+      );
+      modalAnim.onfinish = function () { modalAnim = null; };
+    }
+  }
+
+  function finalizeModalClose() {
+    isModalClosing = false;
+    modalAnim = null;
+    if (!modal) return;
+    if (typeof modal.close === 'function') {
+      if (modal.open) modal.close();
+    } else {
+      modal.removeAttribute('open');
     }
   }
 
   function closeProjectModal() {
-    if (!modal) return;
-    if (typeof modal.close === 'function') {
-      modal.close();
-    } else {
-      modal.removeAttribute('open');
+    if (!modal || isModalClosing) return;
+    if (!prefersReducedMotion && typeof modal.animate === 'function' && modal.open) {
+      isModalClosing = true;
+      if (modalAnim) modalAnim.cancel();
+      modalAnim = modal.animate(
+        [
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.97)' }
+        ],
+        {
+          duration: 180,
+          easing: EXIT_EASING
+        }
+      );
+      modalAnim.onfinish = finalizeModalClose;
+      modalAnim.oncancel = function () { isModalClosing = false; };
+      return;
     }
+    finalizeModalClose();
   }
 
   document.querySelectorAll('[data-project]').forEach(function (btn) {
@@ -279,6 +677,12 @@
   if (modal) {
     modal.addEventListener('click', function (event) {
       if (event.target === modal) closeProjectModal();
+    });
+    modal.addEventListener('cancel', function (event) {
+      if (!prefersReducedMotion && typeof modal.animate === 'function') {
+        event.preventDefault();
+        closeProjectModal();
+      }
     });
   }
 
@@ -296,24 +700,66 @@
     });
   }
 
-  /* ── 6. Accessible FAQ Accordion ─────────────────────────────────── */
+  /* ── 6. Accessible Spring FAQ Accordion ──────────────────────────── */
   var faqTriggers = document.querySelectorAll('.faq-trigger');
+
+  function closeFaqPanel(panel) {
+    if (!panel || panel.hidden) return;
+    panel.classList.remove('is-open');
+    if (panel.__faqTimer) {
+      window.clearTimeout(panel.__faqTimer);
+      panel.__faqTimer = 0;
+    }
+    if (prefersReducedMotion) {
+      panel.hidden = true;
+      if (sc && typeof sc.layout === 'function') sc.layout();
+      return;
+    }
+    panel.__faqTimer = window.setTimeout(function () {
+      panel.__faqTimer = 0;
+      if (!panel.classList.contains('is-open')) {
+        panel.hidden = true;
+        if (sc && typeof sc.layout === 'function') sc.layout();
+      }
+    }, 390);
+  }
+
+  function openFaqPanel(panel) {
+    if (!panel) return;
+    if (panel.__faqTimer) {
+      window.clearTimeout(panel.__faqTimer);
+      panel.__faqTimer = 0;
+    }
+    panel.hidden = false;
+    if (prefersReducedMotion) {
+      panel.classList.add('is-open');
+      if (sc && typeof sc.layout === 'function') sc.layout();
+      return;
+    }
+    void panel.offsetHeight;
+    panel.classList.add('is-open');
+    window.setTimeout(function () {
+      if (sc && typeof sc.layout === 'function') sc.layout();
+    }, 400);
+  }
 
   faqTriggers.forEach(function (trigger) {
     trigger.addEventListener('click', function () {
       var isOpen = trigger.getAttribute('aria-expanded') === 'true';
       faqTriggers.forEach(function (other) {
-        other.setAttribute('aria-expanded', 'false');
-        var otherPanel = document.getElementById(other.getAttribute('aria-controls'));
-        if (otherPanel) otherPanel.hidden = true;
+        if (other !== trigger && other.getAttribute('aria-expanded') === 'true') {
+          other.setAttribute('aria-expanded', 'false');
+          closeFaqPanel(document.getElementById(other.getAttribute('aria-controls')));
+        }
       });
-      if (!isOpen) {
+
+      var panel = document.getElementById(trigger.getAttribute('aria-controls'));
+      if (isOpen) {
+        trigger.setAttribute('aria-expanded', 'false');
+        closeFaqPanel(panel);
+      } else {
         trigger.setAttribute('aria-expanded', 'true');
-        var panel = document.getElementById(trigger.getAttribute('aria-controls'));
-        if (panel) panel.hidden = false;
-      }
-      if (sc && typeof sc.layout === 'function') {
-        sc.layout();
+        openFaqPanel(panel);
       }
     });
   });
@@ -411,6 +857,15 @@
       waDirectLink.href = waUrl;
       contactForm.hidden = true;
       formConfirmation.hidden = false;
+      if (!prefersReducedMotion && typeof formConfirmation.animate === 'function') {
+        formConfirmation.animate(
+          [
+            { opacity: 0, transform: 'translate3d(0, 12px, 0) scale(0.98)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+          ],
+          { duration: 320, easing: SPRING_EASING }
+        );
+      }
       if (sc && typeof sc.layout === 'function') sc.layout();
 
       window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -453,6 +908,15 @@
     resetFormBtn.addEventListener('click', function () {
       formConfirmation.hidden = true;
       contactForm.hidden = false;
+      if (!prefersReducedMotion && typeof contactForm.animate === 'function') {
+        contactForm.animate(
+          [
+            { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ],
+          { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        );
+      }
       if (sc && typeof sc.layout === 'function') sc.layout();
       if (nameInput) nameInput.focus();
     });
